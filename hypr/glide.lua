@@ -12,6 +12,7 @@ end
 local function trace() end
 
 local gesture_active, coast_active = false, false
+local gesture_pending=false
 local bar_navigation_active=false
 local bar_navigation_generation=0
 
@@ -102,6 +103,17 @@ local function viewport_width()
   return ((mon.transform or 0) % 2 == 1 and mon.height or mon.width) / (mon.scale or 1)
 end
 local function update(e)
+  -- A swipe may start during the overview's closing tween. Resume it once
+  -- the overlay releases ownership instead of discarding the whole drag.
+  if gesture_pending and not o.glide_overview_open then
+    gesture_pending=false
+    read_preferences()
+    local ws=hl.get_active_workspace()
+    if enabled and ws and ws.tiled_layout=="scrolling" and native_viewport() then
+      gesture_workspace=ws.id;gesture_active=true;movement=0
+      velocity,last_time,last_delta_time=0,e.time_ms,nil
+    end
+  end
   if not gesture_active then return end
   if not workspace_matches() then complete(false); return end
   local delta = ((e.delta and e.delta.x) or 0) * sensitivity * (reverse and -1 or 1)
@@ -127,6 +139,7 @@ local handlers = {
     stop_timer()
     coast_active = false
     read_preferences()
+    gesture_pending=o.glide_overview_open==true
     local ws = hl.get_active_workspace()
     if o.glide_overview_open or not enabled or not ws or ws.tiled_layout ~= "scrolling" or not native_viewport() then complete(false); return end
     if o.glide_before_gesture then o.glide_before_gesture() end
@@ -139,6 +152,7 @@ local handlers = {
   end,
   update = function(e) trace("update", "time="..tostring(e.time_ms).." dx="..tostring(e.delta and e.delta.x).." active="..tostring(gesture_active));update(e) end,
   finish = function(e)
+    gesture_pending=false
     e = e or {}
     trace("finish", "time="..tostring(e.time_ms).." cancelled="..tostring(e.cancelled).." velocity="..tostring(velocity))
     if not gesture_active then return end
@@ -183,8 +197,10 @@ o.glide_scrolling_navigation = handlers
 hl.on("workspace.active", function() local ws=hl.get_active_workspace();trace("workspace", "current="..tostring(ws and ws.id).." gesture="..tostring(gesture_workspace));if (gesture_active or coast_active) and not workspace_matches() then complete(false) end end)
 hl.on("config.unload", function()
   stop_timer()
+  gesture_pending=false
   local viewport = native_viewport()
   if viewport and viewport.fullscreen_pull then viewport.fullscreen_pull("cancel",0) end
+  if viewport and viewport.preview_end then viewport.preview_end() end
   if viewport and viewport.close_edge then viewport.close_edge() end
 end)
 
