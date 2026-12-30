@@ -95,3 +95,9 @@ Do not ship a precompiled compositor plugin: compiler headers and the compositor
 ## Preview assets
 
 The screenshot shows the actual Glide overview running against five purpose-built demo windows, with an original SVG wallpaper included under `media/`. The demo content contains no personal applications or documents. All supplied preview assets are covered by the repository’s MIT license.
+
+## Troubleshooting terminal windows
+
+Glide’s unmodified four-finger gestures remain compositor actions when an app requests shortcut inhibition; keyboard shortcuts and other finger counts retain their normal behaviour.
+
+If new Kitty terminals open maximized and resist column resizing, check Kitty’s saved maximize state. On desktops where native maximize requests are enabled, `remember_window_size no` in `~/.config/kitty/kitty.conf` lets the tiling layout choose startup widths. Existing maximized terminals must first be restored from maximize. This is an optional terminal preference, not a change made by Glide’s installer. Native maximize buttons remain available.
