@@ -42,7 +42,7 @@ Item {
      Ui.Button {text:"×";onClicked:root.opened=false}
     }
     Text {visible:root.needsSetup;Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText;text:strings.t("setup");font.family:Commons.Style.font.family;font.pixelSize:Commons.Style.font.body;color:Commons.Color.foreground}
-    Text {visible:root.needsSetup;Layout.fillWidth:true;wrapMode:Text.WrapAnywhere;textFormat:Text.PlainText;text:"~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --configure";font.family:Commons.Style.font.family;font.pixelSize:Commons.Style.font.caption;color:Commons.Color.accent}
+    Text {visible:root.needsSetup;Layout.fillWidth:true;wrapMode:Text.WrapAnywhere;textFormat:Text.PlainText;text:"bash ~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --configure";font.family:Commons.Style.font.family;font.pixelSize:Commons.Style.font.caption;color:Commons.Color.accent}
     Repeater {
      model:[
       {key:"overviewEnabled",label:"overviewEnabled",kind:"boolean"},

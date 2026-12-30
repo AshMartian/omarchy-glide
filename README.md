@@ -33,7 +33,7 @@ For integrated preferences, install **IntelligentWolf Settings 1.0.0** (`intelli
 
 ```bash
 omarchy plugin add https://github.com/AshMartian/omarchy-glide --enable
-~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --configure
+bash ~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --configure
 ```
 
 The second command is required: ordinary shell plugin installation does not execute native build scripts or change your gestures. It builds the backend locally, backs up `~/.config/hypr/input.lua`, adds a marked loader, and takes over unmodified four-finger swipes. Three-finger gestures remain available. Review existing custom four-finger actions before enabling Glide.
@@ -75,7 +75,7 @@ Settings updates may replace the compatibility hook. **Rerun `setup.sh --configu
 Before removing the shell plugin, run:
 
 ```bash
-~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --remove
+bash ~/.config/omarchy/plugins/io.github.ashmartian.glide/setup.sh --remove
 ```
 
 This removes the exact managed gesture loader and settings hook, unregisters the settings section, unloads the native backend, and reloads Hyprland. Other settings controls remain. User-edited managed blocks require manual review rather than being discarded. Preferences and timestamped backups are retained. Then remove Glide using Omarchy’s plugin manager.
@@ -87,7 +87,7 @@ The remaining locally built binary directory `~/.local/lib/glide/` can be delete
 ```bash
 python3 -m unittest discover -s tests -v
 omarchy plugin validate .
-./setup.sh --build-only --output /tmp/glide-check.so
+bash ./setup.sh --build-only --output /tmp/glide-check.so
 ```
 
 Do not ship a precompiled compositor plugin: compiler headers and the compositor ABI must match the target desktop.
