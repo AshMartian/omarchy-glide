@@ -1,0 +1,132 @@
+{
+  "schema": [
+    {
+      "key": "overviewEnabled",
+      "type": "boolean",
+      "label": "Four fingers up for Mission Control",
+      "defaultValue": true
+    },
+    {
+      "key": "fourFingerEnabled",
+      "type": "boolean",
+      "label": "Four-finger horizontal scrolling",
+      "defaultValue": true
+    },
+    {
+      "key": "edgeLaunchpad",
+      "type": "boolean",
+      "label": "Reveal the app launcher at either edge",
+      "defaultValue": true
+    },
+    {
+      "key": "fourFingerSensitivity",
+      "type": "integer",
+      "label": "Horizontal scroll sensitivity",
+      "defaultValue": 65,
+      "min": 10,
+      "max": 200,
+      "step": 5,
+      "suffix": "%"
+    },
+    {
+      "key": "fourFingerReverse",
+      "type": "boolean",
+      "label": "Reverse horizontal direction",
+      "defaultValue": false
+    },
+    {
+      "key": "fourFingerInertia",
+      "type": "boolean",
+      "label": "Momentum after release",
+      "defaultValue": true
+    },
+    {
+      "key": "fourFingerMomentum",
+      "type": "integer",
+      "label": "Momentum strength",
+      "defaultValue": 35,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "suffix": "%"
+    },
+    {
+      "key": "fullscreenThreshold",
+      "type": "integer",
+      "label": "Fullscreen pull distance",
+      "defaultValue": 110,
+      "min": 60,
+      "max": 240,
+      "step": 5,
+      "suffix": " px"
+    },
+    {
+      "key": "closeSensitivity",
+      "type": "integer",
+      "label": "Two-finger close sensitivity",
+      "defaultValue": 65,
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "suffix": "%"
+    },
+    {
+      "key": "barEnabled",
+      "type": "boolean",
+      "label": "Top-bar scroll navigation",
+      "defaultValue": true
+    },
+    {
+      "key": "barReverse",
+      "type": "boolean",
+      "label": "Reverse top-bar direction",
+      "defaultValue": false
+    },
+    {
+      "key": "barSensitivity",
+      "type": "integer",
+      "label": "Top-bar scroll sensitivity",
+      "defaultValue": 100,
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "suffix": "%"
+    },
+    {
+      "key": "barRepeatDelay",
+      "type": "integer",
+      "label": "Top-bar repeat delay",
+      "defaultValue": 180,
+      "min": 80,
+      "max": 600,
+      "step": 10,
+      "suffix": " ms"
+    },
+    {
+      "key": "barWidth",
+      "type": "integer",
+      "label": "Top-bar navigation area width",
+      "defaultValue": 160,
+      "min": 80,
+      "max": 400,
+      "step": 20,
+      "suffix": " px"
+    }
+  ],
+  "defaults": {
+    "overviewEnabled": true,
+    "fourFingerEnabled": true,
+    "edgeLaunchpad": true,
+    "fourFingerSensitivity": 65,
+    "fourFingerReverse": false,
+    "fourFingerInertia": true,
+    "fourFingerMomentum": 35,
+    "fullscreenThreshold": 110,
+    "closeSensitivity": 65,
+    "barEnabled": true,
+    "barReverse": false,
+    "barSensitivity": 100,
+    "barRepeatDelay": 180,
+    "barWidth": 160
+  }
+}

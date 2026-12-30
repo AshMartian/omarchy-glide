@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.ashmartian.glide",
+  "name": "Glide",
+  "version": "0.1.0",
+  "author": "AshMartian",
+  "license": "MIT",
+  "description": "Mission Control for scrolling tiling: finger-tracked zoom, live reordering, width resizing, top-bar navigation and an edge app launcher.",
+  "homepage": "https://github.com/AshMartian/omarchy-glide",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "Glide",
+    "description": "Scroll to navigate; click for Mission Control; right-click for shared gesture settings.",
+    "category": "Windows",
+    "defaultSection": "centerBegin",
+    "allowMultiple": false
+  }
+}

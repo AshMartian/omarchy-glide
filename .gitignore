@@ -1,0 +1,5 @@
+*.so
+*.so.next
+__pycache__/
+.pytest_cache/
+*.pyc
