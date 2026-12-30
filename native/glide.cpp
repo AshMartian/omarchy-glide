@@ -425,7 +425,8 @@ static int fullscreenPullAction(lua_State* state) {
 }
 static int claimFourFingerSwipes(lua_State*) {
     for(const auto* direction:{"left","right","up","down","horizontal","vertical"})
-        (void)g_pTrackpadGestures->removeGesture(4,g_pTrackpadGestures->dirForString(direction),Input::HL_MODIFIER_NONE,1.F,false);
+        for(const bool inhibitOverride:{false,true})
+            (void)g_pTrackpadGestures->removeGesture(4,g_pTrackpadGestures->dirForString(direction),Input::HL_MODIFIER_NONE,1.F,inhibitOverride);
     return 0;
 }
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
