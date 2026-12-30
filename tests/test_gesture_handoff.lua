@@ -1,20 +1,26 @@
 -- Run from the repository root with: lua tests/test_gesture_handoff.lua
 local moved=0
-local backend={move=function(delta) moved=moved+delta;return delta end,settle=function()end}
+local registrations,timers={},{}
+local backend={claim_four_finger_swipes=function()end,move=function(delta) moved=moved+delta;return delta end,settle=function()end}
 o={}
 hl={
  plugin={glide=backend,load=function()end},
  layer_rule=function()end,
  window_rule=function()return {set_enabled=function()end}end,
  on=function()end,
- timer=function()return {set_enabled=function()end}end,
- gesture=function()end,
+ timer=function(callback)table.insert(timers,callback);return {set_enabled=function()end}end,
+ gesture=function(spec)table.insert(registrations,spec)end,
  get_active_workspace=function()return {id=1,tiled_layout="scrolling"}end,
  get_active_monitor=function()return {width=1280,height=832,scale=1}end,
 }
 local realOpen=io.open
 io.open=function(path,mode)if path:find('plugin%-settings')then return nil end;return realOpen(path,mode)end
 dofile('hypr/glide.lua')
+for _,callback in ipairs(timers)do callback()end
+assert(#registrations==2,'must register both four-finger axes')
+for _,spec in ipairs(registrations)do
+ assert(spec.fingers==4 and spec.disable_inhibit==true,'apps must not inhibit Glide four-finger gestures')
+end
 local handler=o.glide_scrolling_navigation
 o.glide_overview_open=true
 handler.start({time_ms=0,delta={x=0}})
