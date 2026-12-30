@@ -58,7 +58,7 @@ Item {
     if(opened&&!tracking&&!preparingFocus&&targetProgress===0&&progress<0.001)Qt.callLater(finishClose)
     if(interactive&&!warming)warmTimer.restart()
   }
-  onPresentationReadyChanged:if(opened&&presentationReady)sessionReady=true
+  onPresentationReadyChanged:if(opened&&presentationReady)Qt.callLater(function(){if(root.opened&&root.presentationReady)root.sessionReady=true;})
   onInteractiveChanged:if(interactive){resetHover();if(!warming)warmTimer.restart();}
   readonly property string pluginDir:Quickshell.env("GLIDE_PLUGIN_DIR")||Quickshell.env("HOME")+"/.config/omarchy/plugins/io.github.ashmartian.glide"
   property string eventTarget:"glide"
@@ -133,7 +133,7 @@ Item {
     return screens.length?screens[0]:null
   }
   Commons.Translations {id:strings;directory:Qt.resolvedUrl("i18n")}
-  Component.onCompleted:{prepareTimer.start();refreshWallpaper();}
+  Component.onCompleted:{Hyprland.dispatch("function() if o.glide_set_overview_mode then o.glide_set_overview_mode(false) end end");prepareTimer.start();refreshWallpaper();}
   Timer {
     id:prepareTimer;interval:100
     onTriggered:if(!root.opened)Hyprland.dispatch("function() if hl.plugin.glide and hl.plugin.glide.overview_frame then hl.plugin.glide.overview_frame('prepare',0,'"+root.safeTarget+"') end end")
@@ -150,7 +150,7 @@ Item {
   function beginSession(frame) {
     openDeadline.stop();settingsPanel.opened=false;settingsPanel.needsSetup=false
     cancelResize();cancelWindowScroll()
-    sessionReady=false;hoverArmed=false;hoveredAddress=""
+    sessionReady=false;cacheReady=({});previewReady=({});hoverArmed=false;hoveredAddress=""
     if(frame.cursor){pointerX=frame.cursor.x;pointerY=frame.cursor.y;}
     hoverAnchorX=pointerX;hoverAnchorY=pointerY
     draggedAddress="";dragOrder=[];suppressTap=false;tapRearm.stop();freezePreviews=false;previewResume.stop()
@@ -435,6 +435,7 @@ Item {
       if(root.warmIndex>=root.clients.length){root.warming=false;Hyprland.dispatch("function() if hl.plugin.glide and hl.plugin.glide.preview_end then hl.plugin.glide.preview_end() end end");return;}
       let address=root.clients[root.warmIndex++].address
       Hyprland.dispatch("function() if hl.plugin.glide and hl.plugin.glide.preview_window then hl.plugin.glide.preview_window('"+address+"') end end")
+      let captureCard=root.cardFor(address);if(captureCard)captureCard.restartCapture()
       restart()
     }
   }
@@ -474,7 +475,7 @@ Item {
     function toggle():string{root.toggle();return root.opened?"opened":"closed";}
     function settings():string{root.showSettings();return "opened";}
     function status():string{return root.opened?"opened":"closed";}
-    function debug():string{return JSON.stringify({opened:root.opened,tracking:root.tracking,progress:root.progress,target:root.targetProgress,hovered:root.hoveredAddress,hoverArmed:root.hoverArmed,resizing:root.resizingAddress,closing:root.closeAddress,closeOffset:root.closeOffset,closeThreshold:root.closeBaseHeight*0.4,desiredWidth:root.desiredWidth,selectionPending:root.preparingFocus,wallpaperReady:wallpaper.ready,presentationReady:root.presentationReady,count:root.clients.length,dragged:root.draggedAddress,dragOrder:root.dragOrder,placeholder:area.placeholderSlot,ready:root.previewReady,warming:root.warming,previews:root.clients.map(function(w){let card=root.cardFor(w.address);return {address:w.address,available:root.preview(w.address)!==null,source:[w.desktopX,w.desktopY,w.width,w.height],geometry:card?[card.x,card.y,card.width,card.height]:null,destination:card?[card.slotX,card.slotY,card.modelData.width,card.modelData.height]:null};})});}
+    function debug():string{return JSON.stringify({opened:root.opened,tracking:root.tracking,progress:root.progress,target:root.targetProgress,hovered:root.hoveredAddress,hoverArmed:root.hoverArmed,resizing:root.resizingAddress,closing:root.closeAddress,closeOffset:root.closeOffset,closeThreshold:root.closeBaseHeight*0.4,desiredWidth:root.desiredWidth,selectionPending:root.preparingFocus,wallpaperReady:wallpaper.ready,presentationReady:root.presentationReady,count:root.clients.length,dragged:root.draggedAddress,dragOrder:root.dragOrder,placeholder:area.placeholderSlot,ready:root.previewReady,warming:root.warming,previews:root.clients.map(function(w){let card=root.cardFor(w.address);return {address:w.address,available:root.preview(w.address)!==null,live:card?card.captureHasContent:false,cached:card?card.hasCachedFrame:false,source:[w.desktopX,w.desktopY,w.width,w.height],geometry:card?[card.x,card.y,card.width,card.height]:null,destination:card?[card.slotX,card.slotY,card.modelData.width,card.modelData.height]:null};})});}
   }
   PanelWindow {
     id:panel
@@ -560,6 +561,10 @@ Item {
               required property var entry
               readonly property var modelData:entry
               readonly property string windowAddress:modelData.window.address
+              readonly property bool captureHasContent:livePreview.hasContent
+              readonly property bool hasCachedFrame:previewBox.cachedReady
+              function restartCapture(){livePreview.capturePaused=true;captureRestart.restart();}
+              Timer {id:captureRestart;interval:160;onTriggered:livePreview.capturePaused=false}
               readonly property real slotX:modelData.x+Commons.Style.space(30)
               readonly property real slotY:modelData.y+Commons.Style.space(30)
               readonly property real displayX:root.resizingAddress===windowAddress?(root.resizeState.side==="left"?root.resizeState.x+root.resizeState.cardWidth-root.desiredWidth*root.resizeState.scale:root.resizeState.x):Model.mix(modelData.window.desktopX,slotX,root.progress)
@@ -594,7 +599,8 @@ Item {
                   id:livePreview
                   width:card.modelData.window.width
                   height:card.modelData.window.height
-                  captureSource:root.preview(card.windowAddress)
+                  property bool capturePaused:false
+                  captureSource:root.opened&&!capturePaused?root.preview(card.windowAddress):null
                   live:root.opened
                   onHasContentChanged:if(hasContent){root.reportPreview(card.windowAddress,true);cachedPreview.scheduleUpdate();}
                 }
