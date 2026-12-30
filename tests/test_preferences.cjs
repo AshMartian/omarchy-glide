@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const prefs=require('../Preferences.js');
+const bar=require('../BarNavigation.js');
+const schema=JSON.parse(fs.readFileSync(path.join(root,'settings-schema.json'),'utf8'));
+assert.deepEqual(prefs.settings({}),schema.defaults);
+assert.equal(prefs.settings({barSensitivity:10000}).barSensitivity,300);
+assert.equal(bar.configuredStep(0,0,40,0,'',1000,{barEnabled:false}).direction,'');
+assert.equal(bar.configuredStep(0,0,40,0,'',1000,{barSensitivity:100}).direction,'l');
+assert.equal(bar.configuredStep(0,0,40,0,'',1000,{barSensitivity:100,barReverse:true}).direction,'r');
+assert.equal(bar.configuredStep(0,0,40,1000,'l',1100,{barSensitivity:100,barRepeatDelay:180}).direction,'');
+assert.equal(bar.configuredStep(0,0,-40,1000,'l',1100,{barSensitivity:100}).direction,'r');
+assert.equal(bar.configuredStep(0,0,10,0,'',1000,{barSensitivity:25}).direction,'');
+console.log('Shared defaults, limits, bar direction, reversal and repeat controls passed');
